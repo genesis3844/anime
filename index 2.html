@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Polaroid Anime Video Player</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            /* Fundo gradiente animado sutil com cores estéticas de anime */
+            background: linear-gradient(-45deg, #ffcfe6, #ffecf5, #c3e0ff, #e1f0ff);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Comic Sans MS', 'Arial', sans-serif;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Moldura estilo Polaroid */
+        .polaroid-container {
+            width: 360px;
+            background-color: #ffffff;
+            border: 3px solid #ffb7da;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 15px 35px rgba(255, 183, 218, 0.5);
+            position: relative;
+            transition: transform 0.3s ease;
+        }
+
+        .polaroid-container:hover {
+            transform: translateY(-5px);
+        }
+
+        /* Área do Vídeo */
+        .photo-space {
+            width: 100%;
+            height: 340px;
+            background-color: #ffeef8;
+            border: 2px solid #ffb7da;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: inset 0 0 10px rgba(255, 183, 218, 0.2);
+        }
+
+        .photo-space video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Detalhes fofos */
+        .decorations {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            color: #ff85be;
+            font-size: 1.1rem;
+            padding: 0 5px;
+        }
+
+        .decorations .stars {
+            display: flex;
+            gap: 6px;
+        }
+
+        /* Barra de Progresso */
+        .progress-container {
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #ffe3f1;
+            border-radius: 4px;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .progress-current {
+            width: 0%; /* Atualizado dinamicamente via JS */
+            height: 100%;
+            background: linear-gradient(90deg, #ff85be, #ffb7da);
+            border-radius: 4px;
+            position: relative;
+        }
+
+        .progress-dot {
+            width: 14px;
+            height: 14px;
+            background-color: #ff85be;
+            border-radius: 50%;
+            position: absolute;
+            right: -7px;
+            top: -3px;
+            box-shadow: 0 0 8px rgba(255, 133, 190, 0.8);
+            transition: transform 0.1s ease;
+        }
+
+        .progress-bar:hover .progress-dot {
+            transform: scale(1.2);
+        }
+
+        .time-info {
+            display: flex;
+            justify-content: space-between;
+            color: #ff85be;
+            font-size: 0.8rem;
+            margin-top: 6px;
+            font-weight: bold;
+        }
+
+        /* Controles do Player */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #ff85be;
+            padding: 0 5px;
+        }
+
+        .control-btn {
+            background: none;
+            border: none;
+            color: #ff85be;
+            font-size: 1.25rem;
+            cursor: pointer;
+            transition: transform 0.2s, color 0.2s;
+        }
+
+        .control-btn:hover {
+            color: #ff52a4;
+            transform: scale(1.15);
+        }
+
+        .control-btn:active {
+            transform: scale(0.95);
+        }
+
+        .play-pause-btn {
+            font-size: 1.8rem;
+            background-color: #ffe3f1;
+            border: 2px solid #ff85be;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 10px rgba(255, 133, 190, 0.3);
+        }
+        
+        .play-pause-btn:hover {
+            background-color: #ffb7da;
+            color: white;
+            box-shadow: 0 6px 14px rgba(255, 133, 190, 0.4);
+        }
+
+        .like-btn {
+            font-size: 1.35rem;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .like-btn.liked {
+            color: #ff3366;
+            transform: scale(1.25);
+            filter: drop-shadow(0 0 4px rgba(255, 51, 102, 0.4));
+        }
+    </style>
+</head>
+<body>
+
+    <div class="polaroid-container">
+        
+        <div class="photo-space">
+            <video id="animeVideo" autoplay loop muted playsinline src="anime 01.mp4">
+                Seu navegador não suporta a reprodução deste vídeo.
+            </video>
+        </div>
+
+        <div class="decorations">
+            <div class="stars">
+                <i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-wand-magic-sparkles" style="opacity: 0.7;"></i>
+            </div>
+            <i class="fa-solid fa-music"></i>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar">
+                <div class="progress-current" id="progressCurrent">
+                    <div class="progress-dot"></div>
+                </div>
+            </div>
+            <div class="time-info">
+                <span id="currentTime">0:00</span>
+                <span id="totalTime">0:00</span>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="control-btn"><i class="fa-solid fa-shuffle"></i></button>
+            <button class="control-btn" id="prevBtn"><i class="fa-solid fa-backward-step"></i></button>
+            <button class="control-btn play-pause-btn" id="playPauseBtn"><i class="fa-solid fa-pause" id="playPauseIcon"></i></button>
+            <button class="control-btn" id="nextBtn"><i class="fa-solid fa-forward-step"></i></button>
+            <button class="control-btn like-btn" id="likeButton">
+                <i class="fa-regular fa-heart" id="likeIcon"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /* Playlist atualizada com os seus 3 vídeos */
+        const playlist = ["anime 01.mp4", "anime 02.mp4", "anime 03.mp4","anime 04.mp4"];
+        let currentTrackIndex = 0;
+
+        // Elementos do DOM
+        const video = document.getElementById('animeVideo');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const playPauseIcon = document.getElementById('playPauseIcon');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const likeButton = document.getElementById('likeButton');
+        const likeIcon = document.getElementById('likeIcon');
+        
+        const progressBar = document.getElementById('progressBar');
+        const progressCurrent = document.getElementById('progressCurrent');
+        const currentTimeDisplay = document.getElementById('currentTime');
+        const totalTimeDisplay = document.getElementById('totalTime');
+
+        // Função para carregar e reproduzir um vídeo da lista
+        function loadTrack(index) {
+            currentTrackIndex = index;
+            video.src = playlist[currentTrackIndex];
+            video.load();
+            video.play();
+            playPauseIcon.className = "fa-solid fa-pause";
+        }
+
+        // Evento: Botão Avançar (Frente)
+        nextBtn.addEventListener('click', () => {
+            let nextIndex = currentTrackIndex + 1;
+            if (nextIndex >= playlist.length) {
+                nextIndex = 0; // Volta para o primeiro se passar do limite
+            }
+            loadTrack(nextIndex);
+        });
+
+        // Evento: Botão Voltar (Atrás)
+        prevBtn.addEventListener('click', () => {
+            let prevIndex = currentTrackIndex - 1;
+            if (prevIndex < 0) {
+                prevIndex = playlist.length - 1; // Vai para o último se retroceder do primeiro
+            }
+            loadTrack(prevIndex);
+        });
+
+        // Evento: Play / Pause
+        playPauseBtn.addEventListener('click', () => {
+            if (video.paused) {
+                video.play();
+                playPauseIcon.className = "fa-solid fa-pause";
+            } else {
+                video.pause();
+                playPauseIcon.className = "fa-solid fa-play";
+            }
+        });
+
+        // Atualização da barra de tempo e progresso
+        video.addEventListener('timeupdate', () => {
+            if (video.duration) {
+                const percent = (video.currentTime / video.duration) * 100;
+                progressCurrent.style.width = `${percent}%`;
+
+                let curMins = Math.floor(video.currentTime / 60);
+                let curSecs = Math.floor(video.currentTime % 60);
+                let dMins = Math.floor(video.duration / 60);
+                let dSecs = Math.floor(video.duration % 60);
+
+                if (curSecs < 10) curSecs = "0" + curSecs;
+                if (dSecs < 10) dSecs = "0" + dSecs;
+
+                currentTimeDisplay.textContent = `${curMins}:${curSecs}`;
+                totalTimeDisplay.textContent = `${dMins}:${dSecs}`;
+            }
+        });
+
+        // Sistema de Like (Coração)
+        likeButton.addEventListener('click', () => {
+            likeButton.classList.toggle('liked');
+            if (likeButton.classList.contains('liked')) {
+                likeIcon.className = 'fa-solid fa-heart';
+            } else {
+                likeIcon.className = 'fa-regular fa-heart';
+            }
+        });
+    </script>
+
+</body>
+</html>
